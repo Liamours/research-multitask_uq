@@ -14,10 +14,7 @@ from nnunetv2.experiment_planning.verify_multitask_dataset_integrity import veri
 from nnunetv2.paths import nnUNet_raw
 
 DATASET_NAME = "Dataset262_ChestXDetDiseaseOrganMT"
-DEFAULT_DATA_ROOT = Path(r"C:\research\research-medical_imaging-multitask\data-chestxdet\source")
-DEFAULT_ANNOT_ROOT = Path(r"C:\research\research-medical_imaging-multitask\external\ChestX-Det-Dataset")
-DEFAULT_PSEUDO_ROOT = Path(r"C:\research\research-medical_imaging-multitask\data-chestxdet\pseudo_labels_organ")
-DEFAULT_OUTPUT_ROOT = Path(r"C:\research\research-medical_imaging-multitask\data-chestxdet\nnUNet_raw")
+DEFAULT_OUTPUT_ROOT = Path(nnUNet_raw) if nnUNet_raw else None
 
 # canonical channel order - same as visualize_samples.py's DISEASE_COLORS / class_order.json,
 # kept fixed here so training labels and the earlier figures agree on what channel is what
@@ -147,10 +144,10 @@ def convert_chestxdet_to_nnunet_raw(
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
-    parser.add_argument("--annot-root", type=Path, default=DEFAULT_ANNOT_ROOT)
-    parser.add_argument("--pseudo-root", type=Path, default=DEFAULT_PSEUDO_ROOT)
-    parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT)
+    parser.add_argument("--data-root", type=Path, required=True)
+    parser.add_argument("--annot-root", type=Path, required=True)
+    parser.add_argument("--pseudo-root", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT, required=DEFAULT_OUTPUT_ROOT is None)
     parser.add_argument("--dataset-name", default=DATASET_NAME)
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()

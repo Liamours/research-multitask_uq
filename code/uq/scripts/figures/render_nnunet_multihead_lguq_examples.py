@@ -34,8 +34,20 @@ RAW_DATASET = NNUNET_LESION_BONE_DATASET
 LGUQ_ROOT = WBBS_FILTERING / "nnunet_multihead" / "lguq"
 BENIGN_GREEN = np.array((38, 154, 88), dtype=np.uint8)
 ABNORMAL_RED = np.array((220, 52, 68), dtype=np.uint8)
-TIMES_NEW_ROMAN = Path(r"C:\Windows\Fonts\times.ttf")
+SERIF_FONT_CANDIDATES = (
+    Path("/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"),
+    Path("/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf"),
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
+    Path("/usr/share/fonts/opentype/urw-base35/NimbusRoman-Regular.otf"),
+)
 OVERLAY_ALPHA = 0.40
+
+
+def _load_header_font(size: int = 18) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for candidate in SERIF_FONT_CANDIDATES:
+        if candidate.is_file():
+            return ImageFont.truetype(str(candidate), size)
+    return ImageFont.load_default()
 
 
 def _load_changed_records(
@@ -144,9 +156,7 @@ def _panel(title: str, rendered: Image.Image) -> Image.Image:
     panel = Image.new("RGB", (rendered.width, rendered.height + header_height), "white")
     panel.paste(rendered, (0, header_height))
     draw = ImageDraw.Draw(panel)
-    if not TIMES_NEW_ROMAN.is_file():
-        raise RuntimeError(f"Missing required Times New Roman font: {TIMES_NEW_ROMAN}")
-    draw.text((8, 9), title, fill="black", font=ImageFont.truetype(str(TIMES_NEW_ROMAN), 18))
+    draw.text((8, 9), title, fill="black", font=_load_header_font(18))
     return panel
 
 

@@ -2,8 +2,9 @@
 # Waits for the A2/A3 CBAM evaluation to finish, then evaluates A1 and A1 + CBAM and builds the six-experiment tables.
 set -uo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 while pgrep -f evaluate_a2_a3_cbam_sequential | grep -qv "$$"; do sleep 30; done
 

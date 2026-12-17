@@ -2,8 +2,9 @@
 # Continues the A2 dual-head 100-epoch training (a second attempt when the first fails), logging each attempt to training_logs/.
 set -uo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 run_id=$(date +%Y%m%d-%H%M%S)
 status_csv=$TRAINING_LOGS/overnight_continue_A2_then_A3_$run_id.csv

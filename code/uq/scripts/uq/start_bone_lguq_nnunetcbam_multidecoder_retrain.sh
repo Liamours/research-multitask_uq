@@ -11,8 +11,9 @@
 set -uo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 d=$here
-while [ ! -f "$d/dataset_paths.sh" ]; do d=$(dirname "$d"); done
-. "$d/dataset_paths.sh"
+while [ ! -f "$d/general/scripts/dataset_paths.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/dataset_paths.sh" ] || { echo "Missing general/scripts/dataset_paths.sh" >&2; exit 1; }
+. "$d/general/scripts/dataset_paths.sh"
 
 unit=wbbs_bone_lguq_nnunetcbam_multidecoder_retrain
 script=$here/run_bone_lguq_nnunetcbam_multidecoder_retrain_job.sh

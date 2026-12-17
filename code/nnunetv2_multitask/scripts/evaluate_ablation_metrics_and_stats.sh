@@ -3,8 +3,9 @@
 #   evaluate_ablation_metrics_and_stats.sh [DEVICE] [CHECKPOINT]    (defaults: cuda, checkpoint_best.pth)
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 device=${1:-cuda}
 checkpoint=${2:-checkpoint_best.pth}

@@ -2,8 +2,9 @@
 # Two-epoch smoke runs of A1, A2 and A3 to check that training starts. One CSV per run in training_logs/.
 set -uo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 names=(A1_smoke_20260711 A2_smoke_20260711 A3_smoke_20260711)
 datasets=(261 260 260)

@@ -2,8 +2,9 @@
 # Builds the six-experiment best-checkpoint tables (val and test) as CSV and Markdown from the evaluation summaries.
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 python3 - "$WORKSPACE/analyses/evaluations" <<'PY'
 import csv, os, sys
 root = sys.argv[1]

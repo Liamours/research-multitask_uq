@@ -12,20 +12,16 @@ import SimpleITK as sitk
 from batchgenerators.utilities.file_and_folder_operations import maybe_mkdir_p, save_json
 
 from nnunetv2.experiment_planning.verify_multitask_dataset_integrity import verify_paired_multitask_dataset_integrity
+from nnunetv2.paths import nnUNet_raw
 
 DATASET_NAME = "Dataset264_SegRap2023GTVOarMT"
-DEFAULT_DATA_ROOT = Path(
-    r"C:\research\research-medical_imaging-multitask\data-segrap2023\source\SegRap2023_Training_Set_120cases"
-)
-DEFAULT_OUTPUT_ROOT = Path(r"C:\research\research-medical_imaging-multitask\data-segrap2023\nnUNet_raw")
+DEFAULT_OUTPUT_ROOT = Path(nnUNet_raw) if nnUNet_raw else None
 
 # held-out test split, see context/dataset/dataset-overview.md for the rationale (20% of 120, stratified by
 # GTV volume; remaining 96 go to imagesTr where nnU-Net runs its own 5-fold CV)
 N_TEST = 24
 SPLIT_SEED = 42
-GTV_VOLUME_CACHE = Path(
-    r"C:\research\research-medical_imaging-multitask\data-segrap2023\gtv_volume_per_case.json"
-)
+GTV_VOLUME_CACHE: Path | None = None
 
 GTV_CLASSES = ["GTVp", "GTVnd"]
 
@@ -223,11 +219,14 @@ def convert_segrap2023_to_nnunet_raw(
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
-    parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT)
+    parser.add_argument("--data-root", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT, required=DEFAULT_OUTPUT_ROOT is None)
+    parser.add_argument("--gtv-volume-cache", type=Path, default=GTV_VOLUME_CACHE)
     parser.add_argument("--dataset-name", default=DATASET_NAME)
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
+    if args.gtv_volume_cache is not None:
+        globals()["GTV_VOLUME_CACHE"] = args.gtv_volume_cache
     output = convert_segrap2023_to_nnunet_raw(args.data_root, args.output_root, args.dataset_name, args.overwrite)
     print(output)
 

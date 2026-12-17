@@ -2,8 +2,9 @@
 # Trains the A2 and A3 CBAM variants one after another; a finished run is skipped and an unfinished one continues. One CSV per run in training_logs/.
 set -uo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 # Twelve augmentation workers exhaust host memory while reading Blosc2 arrays on a 16 GiB machine.
 # This limits loader concurrency only; it does not alter the saved plans or augmentation transforms.

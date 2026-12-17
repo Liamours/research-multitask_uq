@@ -5,12 +5,13 @@
 # See start_bone_lguq_nnunetcbam_multidecoder_retrain.sh. Heavy: run it on the GPU machine the project owner allows.
 set -uo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/dataset_paths.sh" ]; do d=$(dirname "$d"); done
-. "$d/dataset_paths.sh"
+while [ ! -f "$d/general/scripts/dataset_paths.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/dataset_paths.sh" ] || { echo "Missing general/scripts/dataset_paths.sh" >&2; exit 1; }
+. "$d/general/scripts/dataset_paths.sh"
 
-python=$REPOSITORIES/nnunetv2_multitask/.venv/bin/python
-script=$REPOSITORIES/segmentation_uncertainty_quantification/scripts/uq/run_wbbs_bone_lguq_nnunetcbam_multidecoder_retrain.py
-log_dir=$WORKSPACE/uncertainty_quantification
+python=$REPOSITORIES/experiments/.venv/bin/python
+script=$REPOSITORIES/experiments/code/uq/scripts/uq/run_wbbs_bone_lguq_nnunetcbam_multidecoder_retrain.py
+log_dir=$UQ_ROOT
 mkdir -p "$log_dir"
 log=$log_dir/bone_lguq_nnunetcbam_multidecoder_retrain_job.log
 write_status_line() { local line; line="$(date '+%Y-%m-%d %H:%M:%S')  $*"; echo "$line" >>"$log"; echo "$line"; }

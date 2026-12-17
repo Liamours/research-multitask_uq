@@ -81,7 +81,7 @@ Training behavior
 
 Train and evaluate
 
-```powershell
+```bash
 uv run segformer-multitask-train --config configs/folder_single_task.json
 uv run segformer-multitask-evaluate --checkpoint runs/single_task/checkpoints/best.pt
 

@@ -2,8 +2,9 @@
 # Batch inference of the SegFormer dual_fuse best checkpoint on the val and test splits.
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/dataset_paths.sh" ]; do d=$(dirname "$d"); done
-. "$d/dataset_paths.sh"
+while [ ! -f "$d/general/scripts/dataset_paths.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/dataset_paths.sh" ] || { echo "Missing general/scripts/dataset_paths.sh" >&2; exit 1; }
+. "$d/general/scripts/dataset_paths.sh"
 
 cd "$d/segformer_multitask"
 

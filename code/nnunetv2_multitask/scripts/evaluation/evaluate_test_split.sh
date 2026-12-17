@@ -3,8 +3,9 @@
 #   evaluate_test_split.sh --dataset-id 260 --dataset-name Dataset260_BS80KLesionBoneMT --plan-name P --trainer-name T --model-registry-name NAME [--checkpoint checkpoint_best.pth] [--device cuda]
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 dataset_id='' dataset_name='' plan='' trainer='' registry='' checkpoint=checkpoint_best.pth device=cuda
 while (( $# )); do

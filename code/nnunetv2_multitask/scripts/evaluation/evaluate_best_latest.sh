@@ -4,8 +4,9 @@
 # The three wrappers evaluate_a1_best_latest.sh, evaluate_a2_best_latest.sh and evaluate_a3_best_latest.sh set the defaults of each model.
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 model='' device=cuda plan='' evaluation='' prefix=''
 while (( $# )); do

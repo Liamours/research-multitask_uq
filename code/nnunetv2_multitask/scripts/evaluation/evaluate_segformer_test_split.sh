@@ -4,8 +4,9 @@
 # --multitask picks the bone+lesion dataset and relays both tasks; without it (single-task checkpoints have no bone head) the lesion-only path is used.
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 run_name='' registry='' checkpoint=best.pt device=cuda multitask=0
 while (( $# )); do
@@ -28,7 +29,7 @@ relay_dir=$WORKSPACE/temp/segformer_relay/$registry
 metrics_dir=$METRICS_ROOT/$registry
 metric_file=$metrics_dir/test_metrics.json
 
-cd "$REPOSITORIES/segformer_multitask"
+cd "$REPOSITORIES/experiments/code/segformer_multitask"
 uv run python services/inference-segmentation/batch_infer.py --checkpoint "$WEIGHTS_ROOT/$run_name/checkpoints/$checkpoint" \
     --root-dir "$SEGFORMER_ROOT/$root_dir" --split test --output-dir "$pred_dir" --device "$device" --height 1024 --width 512
 

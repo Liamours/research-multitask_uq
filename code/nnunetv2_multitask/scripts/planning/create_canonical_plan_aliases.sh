@@ -2,8 +2,9 @@
 # Copies each ablation plans file under its canonical alias name (plans_name rewritten) in nnUNet_preprocessed.
 set -euo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/nnunet_runs.sh" ]; do d=$(dirname "$d"); done
-. "$d/nnunet_runs.sh"
+while [ ! -f "$d/general/scripts/nnunet_runs.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/nnunet_runs.sh" ] || { echo "Missing general/scripts/nnunet_runs.sh" >&2; exit 1; }
+. "$d/general/scripts/nnunet_runs.sh"
 
 aliases=(
     'Dataset261_BS80KLesionOnly|nnUNetPlansA1Lesion2GB|nnUNetPlans_A1_SingleTask_B4'

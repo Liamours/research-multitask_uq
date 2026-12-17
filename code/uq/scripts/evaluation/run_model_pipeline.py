@@ -26,7 +26,7 @@ from wbbs_lguq.integrations.segformer_wbbs import default_segformer_model_specs
 from wbbs_lguq.paths import NNUNET_REPO, SEGFORMER_REPO
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-EVAL_PS1_DIR = NNUNET_REPO / "scripts" / "evaluation"
+EVAL_SH_DIR = NNUNET_REPO / "scripts" / "evaluation"
 EXTERNAL_CLASSIFICATION_SCRIPT = PACKAGE_ROOT / "scripts" / "data" / "run_external_classification.py"
 XAI_SCRIPT = PACKAGE_ROOT / "scripts" / "analysis" / "run_xai_saliency.py"
 
@@ -70,14 +70,14 @@ def run_step(cmd: list[str], *, label: str) -> None:
         raise SystemExit(result.returncode)
 
 
-def _powershell_args(script: Path, params: dict[str, object]) -> list[str]:
-    cmd = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)]
+def _bash_args(script: Path, params: dict[str, object]) -> list[str]:
+    cmd = ["bash", str(script)]
     for key, value in params.items():
         if isinstance(value, bool):
             if value:
-                cmd.append(f"-{key}")  # PowerShell [switch]: presence-only, no value token
+                cmd.append(f"--{key}")
             continue
-        cmd += [f"-{key}", str(value)]
+        cmd += [f"--{key}", str(value)]
     return cmd
 
 
@@ -89,40 +89,39 @@ def _uv_script(repo: Path, script: Path, args: list[str]) -> list[str]:
     return ["uv", "run", "--directory", str(repo), "python", str(script), *args]
 
 
-def _nnunet_ps1_params(name: str, *, device: str, checkpoint: str | None) -> dict[str, object]:
+def _nnunet_sh_params(name: str, *, device: str, checkpoint: str | None) -> dict[str, object]:
     spec = {spec.name: spec for spec in default_wbbs_model_specs()}[name]
     trainer, plan, _config = spec.trainer_name.split("__")
     dataset_id = spec.dataset_name.split("_", 1)[0].removeprefix("Dataset")
-    params: dict[str, object] = {"DatasetId": dataset_id, "DatasetName": spec.dataset_name,
-                                  "PlanName": plan, "TrainerName": trainer,
-                                  "ModelRegistryName": name, "Device": device}
+    params: dict[str, object] = {"dataset-id": dataset_id, "dataset-name": spec.dataset_name,
+                                  "plan-name": plan, "trainer-name": trainer,
+                                  "model-registry-name": name, "device": device}
     if checkpoint:
-        params["Checkpoint"] = checkpoint
+        params["checkpoint"] = checkpoint
     return params
 
 
-def _segformer_ps1_params(name: str, *, has_bone_head: bool, device: str,
-                           checkpoint: str | None) -> dict[str, object]:
+def _segformer_sh_params(name: str, *, has_bone_head: bool, device: str,
+                         checkpoint: str | None) -> dict[str, object]:
     spec = {spec.name: spec for spec in default_segformer_model_specs()}[name]
-    params: dict[str, object] = {"RunName": spec.run_name, "ModelRegistryName": name,
-                                  "Device": device, "Multitask": has_bone_head}
+    params: dict[str, object] = {"run-name": spec.run_name, "model-registry-name": name,
+                                  "device": device, "multitask": has_bone_head}
     if checkpoint:
-        params["Checkpoint"] = checkpoint
+        params["checkpoint"] = checkpoint
     return params
 
 
 def stage_inference(backend: str, name: str, entry: registry.ModelEntry, *, device: str,
                      checkpoint: str | None) -> None:
-    """Bundles the user's first two asks (run inferences, run metrics calculation): both existing
-    per-backend wrappers already predict then evaluate in one call."""
+    """Bundles inference and metrics calculation via the per-backend Bash wrappers."""
     if backend == "nnunet":
-        script = EVAL_PS1_DIR / "evaluate_test_split.ps1"
-        params = _nnunet_ps1_params(name, device=device, checkpoint=checkpoint)
+        script = EVAL_SH_DIR / "evaluate_test_split.sh"
+        params = _nnunet_sh_params(name, device=device, checkpoint=checkpoint)
     else:
-        script = EVAL_PS1_DIR / "evaluate_segformer_test_split.ps1"
-        params = _segformer_ps1_params(name, has_bone_head=entry.has_bone_head, device=device,
-                                        checkpoint=checkpoint)
-    run_step(_powershell_args(script, params), label=f"inference+metrics ({backend}/{name})")
+        script = EVAL_SH_DIR / "evaluate_segformer_test_split.sh"
+        params = _segformer_sh_params(name, has_bone_head=entry.has_bone_head, device=device,
+                                      checkpoint=checkpoint)
+    run_step(_bash_args(script, params), label=f"inference+metrics ({backend}/{name})")
 
 
 def stage_external_classification(backend: str, name: str, repo: Path) -> None:

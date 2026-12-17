@@ -9,11 +9,12 @@
 # Heavy: run it on the GPU machine the project owner allows, not on the laptop.
 set -uo pipefail
 d=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-while [ ! -f "$d/dataset_paths.sh" ]; do d=$(dirname "$d"); done
-. "$d/dataset_paths.sh"
+while [ ! -f "$d/general/scripts/dataset_paths.sh" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+[ -f "$d/general/scripts/dataset_paths.sh" ] || { echo "Missing general/scripts/dataset_paths.sh" >&2; exit 1; }
+. "$d/general/scripts/dataset_paths.sh"
 
-python=$REPOSITORIES/nnunetv2_multitask/.venv/bin/python
-log_dir=$WORKSPACE/analyses/evaluations/cross_validation/training_logs
+python=$REPOSITORIES/experiments/.venv/bin/python
+log_dir=$ANALYSES_ROOT/evaluations/cross_validation/training_logs
 results=$NNUNET_RESULTS/Dataset260_BS80KLesionBoneMT/nnUNetTrainerMultiTask_100epochs__nnUNetPlansA3CV5Fold__2d
 min_free_mem_gb=${MIN_FREE_MEM_GB:-8}   # the Windows run waited for 16.2 GB of free commit charge; Linux has no such measure, so this is free RAM
 

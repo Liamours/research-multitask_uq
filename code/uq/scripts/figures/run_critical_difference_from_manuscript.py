@@ -4,7 +4,7 @@ the manuscript's own published numbers rather than recomputed from source.
 `run_figure_critical_difference.py` recomputes ranks and the critical difference from
 `output/evaluations/segmentation_metrics_matrix/per_case_{split}_{backend}.csv`. Those files, and
 everything else under `output/`, were permanently deleted 2026-08-21/22
-(`C:\\agent\\skills\\files_mover\\context\\incident-2026-08-21-junction-data-loss.md`). The manuscript
+(incident-2026-08-21-junction-data-loss.md). The manuscript
 was compiled 2026-08-19, before the incident, and its written numbers are exactly the recomputation's
 output at that time, so they are reused here as the source instead of failing on the missing CSVs.
 Confirmed matching main.tex on 2026-08-22 (data unchanged since 2026-08-19; surrounding prose,

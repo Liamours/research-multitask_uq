@@ -10,7 +10,7 @@ get the codec extension appended, not replaced (`manifest.csv` -> `manifest.csv.
 script that used to open a file by its exact original name goes through here instead, so the
 codec choice is resolved in one place rather than duplicated per caller.
 
-Codecs actually used for this dataset (`C:\\dataset\\context\\naming-convention.md`'s fixed
+Codecs actually used for this dataset (per the dataset naming convention's fixed
 table): PNG for all raster (every WBBS image is single-channel grayscale, never WebP - Pillow's
 WebP encoder forces grayscale to RGB on save, which breaks lossless round-tripping), bz2 for
 tabular/text. WebP masks exist only in `bs80k_bone_region_resolve` (RGB/RGBA, not grayscale) -
