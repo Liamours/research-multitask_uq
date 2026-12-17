@@ -53,16 +53,16 @@ def _sliding_window_logits(forward, model, image: torch.Tensor, view_tensor: tor
     stride_h, stride_w = stride
     rows = _tile_starts(height, patch_h, stride_h)
     cols = _tile_starts(width, patch_w, stride_w)
-    accum = None
+    coords = [(top, left) for top in rows for left in cols]
+    tiles = torch.cat([image[..., top:top + patch_h, left:left + patch_w] for top, left in coords], dim=0)
+    views = view_tensor.repeat(len(coords))
+    tile_logits = forward(model, tiles, views).float()
+    batch = image.shape[0]
+    accum = torch.zeros((batch, tile_logits.shape[1], height, width), dtype=torch.float32, device=image.device)
     counts = torch.zeros((1, 1, height, width), dtype=torch.float32, device=image.device)
-    for top in rows:
-        for left in cols:
-            tile = image[..., top:top + patch_h, left:left + patch_w]
-            logits = forward(model, tile, view_tensor).float()
-            if accum is None:
-                accum = torch.zeros((logits.shape[0], logits.shape[1], height, width), dtype=torch.float32, device=image.device)
-            accum[..., top:top + patch_h, left:left + patch_w] += logits
-            counts[..., top:top + patch_h, left:left + patch_w] += 1.0
+    for idx, (top, left) in enumerate(coords):
+        accum[..., top:top + patch_h, left:left + patch_w] += tile_logits[idx * batch:(idx + 1) * batch]
+        counts[..., top:top + patch_h, left:left + patch_w] += 1.0
     return accum / counts
 
 
