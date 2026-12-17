@@ -18,8 +18,8 @@
     "log_dir": "results/logs/camera_ready",
     "nnunet_repo": "repositories/experiments/code/nnunetv2_multitask",
     "uq_src": "repositories/experiments/code/uq/src",
-    "draft_scripts": "repositories/draft/scripts",
-    "filtering_config": "repositories/draft/configs/filtered_dice.json",
+    "draft_scripts": "repositories/draft_writing/scripts",
+    "filtering_config": "repositories/draft_writing/configs/filtered_dice.json",
     "fitted_scores_module": "repositories/experiments/code/uq/src/wbbs_lguq/evaluation/fitted_scores.py"
   },
   "data": {

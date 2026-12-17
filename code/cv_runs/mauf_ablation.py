@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 EXP = Path(__file__).resolve().parents[2]
-for folder in (EXP / "code/baselines/src", EXP / "code/nnunetv2_multitask", EXP / "code/uq/src", ROOT / "repositories/draft/scripts"):
+for folder in (EXP / "code/baselines/src", EXP / "code/nnunetv2_multitask", EXP / "code/uq/src", ROOT / "repositories/draft_writing/scripts"):
     sys.path.insert(0, str(folder))
 
 DATA = "Dataset260_BS80KLesionBoneMT"

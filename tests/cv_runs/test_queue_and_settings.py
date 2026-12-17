@@ -146,7 +146,7 @@ def test_compare_table_reads_all_four_holdout_summaries_without_legacy_csvs(monk
     import csv
     import json
 
-    draft = Path(__file__).resolve().parents[3] / "draft"
+    draft = Path(__file__).resolve().parents[3] / "draft_writing"
     monkeypatch.syspath_prepend(str(draft / "scripts"))
     import build_table_compare as compare
 

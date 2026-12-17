@@ -97,7 +97,7 @@ NNUNET_REPO = REPO / "nnunetv2_multitask"
 SEGFORMER_REPO = REPO / "segformer_multitask"
 
 CONTEXT = WORKSPACE / "context"
-DRAFT = WORKSPACE / "draft"
+DRAFT = WORKSPACE / "draft_writing"
 MANUSCRIPT = DRAFT / "latex"
 MANUSCRIPT_WORD = DRAFT / "word"
 

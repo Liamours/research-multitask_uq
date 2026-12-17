@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 ROOT = Path(__file__).resolve().parents[6]
-DRAFT = ROOT / 'repositories/draft'
+DRAFT = ROOT / 'repositories/draft_writing'
 sys.path.insert(0, str(DRAFT / 'scripts'))
 from filtered_dice import compute, false_positives as fp
 from sample_figures import uq

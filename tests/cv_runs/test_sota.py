@@ -8,7 +8,7 @@ import pytest
 
 REPOS = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPOS / "experiments/code/cv_runs"))
-sys.path.insert(0, str(REPOS / "draft/scripts"))
+sys.path.insert(0, str(REPOS / "draft_writing/scripts"))
 import build_table_compare as compare
 import run_queue
 
@@ -34,7 +34,7 @@ def test_paused_jobs_cannot_be_launched(monkeypatch, args):
 
 
 def test_sota_only_table(tmp_path, monkeypatch):
-    config = REPOS / "draft/configs/table_sota.json"
+    config = REPOS / "draft_writing/configs/table_sota.json"
     monkeypatch.setattr(compare, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(sys, "argv", ["build_table_compare.py", "--config", str(config)])
     for model in MODELS:

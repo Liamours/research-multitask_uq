@@ -61,10 +61,10 @@ def test_table_builder_reads_the_statistics(tmp_path):
         for model, gain in (("mauf_net", 0.05), ("baseline", 0.0)):
             make_run(tmp_path, model, fold, 42, cases[fold * 8:(fold + 1) * 8], gain, rng)
     cv_statistics.main(tmp_path, SETTINGS)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "draft" / "scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "draft_writing" / "scripts"))
     import build_table_cv
 
-    config = json.loads((Path(__file__).resolve().parents[3] / "draft" / "configs" / "table_cv.json").read_text(encoding="utf-8"))
+    config = json.loads((Path(__file__).resolve().parents[3] / "draft_writing" / "configs" / "table_cv.json").read_text(encoding="utf-8"))
     config["paths"]["fold_table"] = str((tmp_path / "statistics" / "fold_table.csv"))
     rows, tex = build_table_cv.build(config, root=Path("/"))
     assert [r[0] for r in rows] == ["nnU-Net, single-task", "MAUF-Net without filtering", "MAUF-Net"]  # cbam_single has no runs, so no row
@@ -78,7 +78,7 @@ def test_claims_report_pending_until_the_text_has_a_number(tmp_path):
         for model, gain in (("mauf_net", 0.05), ("baseline", 0.0)):
             make_run(tmp_path, model, fold, 42, cases[fold * 8:(fold + 1) * 8], gain, rng)
     cv_statistics.main(tmp_path, SETTINGS)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "draft" / "scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "draft_writing" / "scripts"))
     import verify_cv_numbers
 
     claims = json.loads(verify_cv_numbers.CLAIMS.read_text(encoding="utf-8"))

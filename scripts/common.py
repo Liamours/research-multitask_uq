@@ -63,7 +63,7 @@ DICE_UQ_RUN = (
 
 def project_folder(project: Path, name: str) -> Path:
     """The folder draft/<name> of the project."""
-    folder = project / "draft" / name
+    folder = project / "draft_writing" / name
     if not folder.is_dir():
         raise FileNotFoundError(f"expected the folder draft/{name} in {project}")
     return folder
