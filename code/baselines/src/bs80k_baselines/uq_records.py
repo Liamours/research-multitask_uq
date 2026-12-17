@@ -6,7 +6,14 @@ The AMP segmentation pass is kept separate from the full-precision gradient pass
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+_CODE_DIR = str(Path(__file__).resolve().parents[3])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths, resolve_path
 
 import numpy as np
 import torch
@@ -19,7 +26,8 @@ from .data import VIEWS, case_id, load_split, read_view
 from .metrics import CLASSES
 from .models import build
 
-ROOT = Path(__file__).resolve().parents[6]
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
 
 
 def class_logits(raw, label, bone):
@@ -80,12 +88,12 @@ def main():
     assert digest + '  best.pt' in (args.run / 'checksums.sha256').read_text().splitlines()
     state = torch.load(checkpoint, map_location='cpu', weights_only=True)
     assert state['epoch'] == json.loads((args.run / 'checkpoint_check.json').read_text())['best_epoch']
-    base = build(cfg, ROOT)
+    base = build(cfg, PATHS["repositories"])
     base.model.load_state_dict(state['model'])
     base.model.eval().cuda().requires_grad_(False)
     layer = base.model.decoder5 if base.name == 'bone_segnet' else base.model.lesion['blocks'][-1]
     layer.requires_grad_(True)
-    manifest = ROOT / cfg['paths']['manifest']
+    manifest = resolve_path(cfg['paths']['manifest'], PATHS)
     assert hashlib.sha256(manifest.read_bytes()).hexdigest() == json.loads((args.run / 'run.json').read_text())['manifest_sha256']
     splits = load_split(manifest)
     output = args.output / base.name
@@ -100,7 +108,7 @@ def main():
         grouped = {(v, t): [] for v in VIEWS for t in CLASSES}
         for patient, study in tqdm(splits[split], desc=part, mininterval=5):
             for i, view in enumerate(VIEWS):
-                image, ref = read_view(ROOT / cfg['paths']['dataset_root'], patient, study, view, cfg['lesion_variant'])
+                image, ref = read_view(resolve_path(cfg['paths']['dataset_root'], PATHS), patient, study, view, cfg['lesion_variant'])
                 x = torch.from_numpy(image.astype(np.float32) / 255.0)[None, None].cuda()
                 for target, row in records(base, layer, x, ref, i, case_id(patient), cfg['train']['amp']):
                     grouped[view, target].append(row)

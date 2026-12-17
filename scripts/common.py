@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+_CODE_DIR = str(ROOT / "code")
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths, resolve_path
+
 TABLES = ROOT / "tables"
 FIGURES = ROOT / "figures"
 
@@ -61,11 +68,25 @@ DICE_UQ_RUN = (
 )
 
 
+def default_project() -> Path:
+    """Return the active project root from PATHS.yaml."""
+    return load_paths(start=ROOT)["root"]
+
+
+def project_path(project: Path | None, relative: str) -> Path:
+    """Resolve a project-relative path through PATHS.yaml when using the active workspace."""
+    paths = load_paths(start=ROOT)
+    if project is None or project.resolve() == paths["root"]:
+        return resolve_path(relative, paths)
+    return project.resolve() / relative
+
+
 def project_folder(project: Path, name: str) -> Path:
-    """The folder draft/<name> of the project."""
-    folder = project / "draft_writing" / name
+    """Resolve a manuscript folder ('components' or 'references') under manuscripts/."""
+    rel = "manuscripts/components/references" if name == "references" else f"manuscripts/{name}"
+    folder = project_path(project, rel)
     if not folder.is_dir():
-        raise FileNotFoundError(f"expected the folder draft/{name} in {project}")
+        raise FileNotFoundError(f"expected the folder {rel} in {project}")
     return folder
 
 

@@ -40,8 +40,14 @@ from __future__ import annotations
 
 import datetime
 import json
+import sys
 from pathlib import Path
 
+_CODE_DIR = str(Path(__file__).resolve().parents[4])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths
 import torch
 from torch import autocast, nn
 
@@ -49,7 +55,7 @@ from nnunetv2.architecture.cbam import CBAM
 from nnunetv2.training.nnUNetTrainer.nnUNetTrainerMultiTask import nnUNetTrainerMultiTask
 from nnunetv2.utilities.helpers import dummy_context
 
-_LOG_ROOT = Path(__file__).resolve().parents[5] / "logs" / "nnunetcbam_multihead_diagnostic"
+_LOG_ROOT = load_paths(start=Path(__file__).resolve())["logs"] / "nnunetcbam_multihead_diagnostic"
 
 
 def _tensor_stats(t: torch.Tensor) -> dict:

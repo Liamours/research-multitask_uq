@@ -67,7 +67,8 @@ def _sliding_window_logits(forward, model, image: torch.Tensor, view_tensor: tor
 
 
 def build_bone_segnet(cfg: dict, root: Path) -> Baseline:
-    _add_path(root / "repositories" / "bone-segnet")
+    repo = root / "bone-segnet" if (root / "bone-segnet").is_dir() else root / "repositories" / "bone-segnet"
+    _add_path(repo)
     from mkunet_network import MK_UNet_ViewBranch
 
     model = MK_UNet_ViewBranch(num_classes=2, in_channels=3, view_embed_dim=32, view_scale=0.1)

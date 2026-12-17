@@ -7,15 +7,21 @@ import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[4]
 EXP = Path(__file__).resolve().parents[2]
-for folder in (EXP / "code/baselines/src", EXP / "code/nnunetv2_multitask", EXP / "code/uq/src", ROOT / "repositories/draft_writing/scripts"):
+_CODE_DIR = str(Path(__file__).resolve().parents[1])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+from paths_bridge import load_paths, resolve_path  # noqa: E402
+
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
+for folder in (EXP / "code/baselines/src", EXP / "code/nnunetv2_multitask", EXP / "code/uq/src", PATHS["repositories"] / "draft_writing/scripts"):
     sys.path.insert(0, str(folder))
 
 DATA = "Dataset260_BS80KLesionBoneMT"
 PLAN = "nnUNetPlansMultiTaskDualDecoderCBAMPostNorm"
-MANIFEST = ROOT / "datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/manifest.csv"
-PRE = ROOT / "datasets/nnunet/nnUNet_preprocessed"
+MANIFEST = resolve_path("datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/manifest.csv", PATHS)
+PRE = resolve_path("datasets/nnunet/nnUNet_preprocessed", PATHS)
 ARMS = {"A": (256, False), "B": (896, True), "C": (256, True)}
 SEED = 42
 

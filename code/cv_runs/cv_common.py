@@ -4,7 +4,13 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+_CODE_DIR = str(Path(__file__).resolve().parents[1])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+from paths_bridge import load_paths, resolve_path  # noqa: E402
+
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
 SPEC = Path(__file__).resolve().parents[2] / "configs" / "camera_ready.json"
 
 
@@ -19,7 +25,8 @@ def load_spec(tag: str = "", path: Path = SPEC) -> dict:
 
 def path_of(spec: dict, key: str, seed: int | None = None) -> Path:
     value = spec["paths"][key]
-    return ROOT / (value.format(seed=seed) if "{seed}" in value else value)
+    formatted = value.format(seed=seed) if "{seed}" in value else value
+    return resolve_path(formatted, PATHS)
 
 
 def run_id(model: str, fold: int, seed: int) -> str:

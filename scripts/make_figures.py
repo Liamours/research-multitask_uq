@@ -19,7 +19,10 @@ import pandas as pd
 from PIL import Image
 from tqdm import tqdm
 
-from common import BACKBONE, PROPOSED, project_folder, BENIGN_RGB, FIGURES, FISSION, MALIGNANT_RGB, MODEL_ORDER, ROOT, TABLES, label, read_table
+from common import (
+    BACKBONE, BENIGN_RGB, FIGURES, FISSION, MALIGNANT_RGB, MODEL_ORDER, PROPOSED,
+    TABLES, default_project, label, project_folder, project_path, read_table,
+)
 
 plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.linewidth": 0.5})
 
@@ -91,8 +94,10 @@ def uq_examples(project: Path) -> None:
 
 def dataset_paths(project: Path, case: str, view: str) -> tuple[Path, Path]:
     patient = f"patient_{int(case.split('_')[1]):05d}"
-    study = sorted((project / RAW_DIR / patient).glob("study_*"))[0].name
-    return project / RAW_DIR / patient / study / f"{view}.png", project / LESION_DIR / patient / study / f"{view}.png"
+    raw_root = project_path(project, RAW_DIR)
+    lesion_root = project_path(project, LESION_DIR)
+    study = sorted((raw_root / patient).glob("study_*"))[0].name
+    return raw_root / patient / study / f"{view}.png", lesion_root / patient / study / f"{view}.png"
 
 
 def truth_classes(project: Path, case: str, view: str) -> np.ndarray:
@@ -106,11 +111,11 @@ def truth_classes(project: Path, case: str, view: str) -> np.ndarray:
 def prediction(project: Path, model: str, case: str, view: str) -> tuple[np.ndarray, np.ndarray]:
     """Boolean benign and malignant masks of one checkpoint on one test image, from the standard prediction pipeline."""
     if model.startswith("segformer"):
-        folder = project / INFERENCE["segformer"] / SEGFORMER_RUN[model] / "test" / case
+        folder = project_path(project, INFERENCE["segformer"]) / SEGFORMER_RUN[model] / "test" / case
         classes = read_gray(folder / f"lesion_{view}.png")
         malignant = (read_gray(folder / f"lesion_malignant_{view}.png") > 0) | (classes == 2)
         return (classes == 1) & ~malignant, malignant
-    classes = read_gray(project / INFERENCE["nnunet"] / model / "test" / "lesion" / view / f"{case}.png")
+    classes = read_gray(project_path(project, INFERENCE["nnunet"]) / model / "test" / "lesion" / view / f"{case}.png")
     return classes == 1, classes == 2
 
 
@@ -266,9 +271,9 @@ def summary(project: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["uq_examples", "comparison", "curves", "hotspot", "summary", "all"])
-    parser.add_argument("--project", type=Path, default=ROOT.parents[1])
+    parser.add_argument("--project", type=Path, default=None)
     args = parser.parse_args()
-    project = args.project.resolve()
+    project = args.project.resolve() if args.project is not None else default_project()
     commands = {"uq_examples": uq_examples, "comparison": comparison, "curves": curves, "hotspot": hotspot, "summary": summary}
     for name in ([args.command] if args.command != "all" else list(commands)):
         commands[name](project)

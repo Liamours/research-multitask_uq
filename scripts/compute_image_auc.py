@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 from tqdm import tqdm
 
-from common import MODEL_ORDER, ROOT, TABLES, read_table
+from common import MODEL_ORDER, TABLES, default_project, read_table
 from make_figures import prediction, truth_classes
 
 
@@ -25,8 +25,9 @@ def auc(positive: pd.Series, score: pd.Series) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--project", type=Path, default=ROOT.parents[1])
-    project = parser.parse_args().project.resolve()
+    parser.add_argument("--project", type=Path, default=None)
+    raw_project = parser.parse_args().project
+    project = raw_project.resolve() if raw_project is not None else default_project()
     split = read_table("split_assignment.csv")
     rows = []
     for case in tqdm(sorted(split[split.split == "test"].case), desc="images"):

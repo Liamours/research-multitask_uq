@@ -7,7 +7,14 @@ Writes <output_dir>/<split>_per_image_dice.csv (columns of the per-image tables 
 import argparse
 import csv
 import json
+import sys
 from pathlib import Path
+
+_CODE_DIR = str(Path(__file__).resolve().parents[3])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths, resolve_path
 
 import torch
 from tqdm import tqdm
@@ -16,7 +23,8 @@ from .data import VIEWS, case_id, load_split, read_bone, read_view
 from .metrics import lesion_bearing_dice, view_rows
 from .models import build
 
-ROOT = Path(__file__).resolve().parents[6]
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
 
 
 def evaluate_items(baseline, dataset_root: Path, items, lesion_variant: str, device, amp: bool = True, desc: str = "views") -> list[dict]:
@@ -68,9 +76,9 @@ def main() -> None:
     parser.add_argument("--max-cases", type=int)
     args = parser.parse_args()
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
-    paths = {key: ROOT / value for key, value in cfg["paths"].items()}
+    paths = {key: resolve_path(value, PATHS) for key, value in cfg["paths"].items()}
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    baseline = build(cfg, ROOT)
+    baseline = build(cfg, PATHS["repositories"])
     state = torch.load(paths["output_dir"] / f"{args.checkpoint}.pt", map_location=device, weights_only=True)
     baseline.model.load_state_dict(state["model"] if "model" in state else state)
     baseline.model.to(device)

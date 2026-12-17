@@ -1,9 +1,15 @@
 """Evaluate fixed best checkpoints using paired whole images and validation-calibrated MetaSeg."""
 import csv
 import json
+import sys
 from pathlib import Path
 import numpy as np
 import torch
+
+_CODE_DIR = str(Path(__file__).resolve().parents[1])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+from paths_bridge import load_paths, resolve_path  # noqa: E402
 
 from bs80k_baselines.data import VIEWS, load_split, case_id, manual_views, read_view, read_bone
 from bs80k_baselines.metrics import CLASSES, view_rows, table_five_summary, lesion_bearing_dice
@@ -13,7 +19,8 @@ from wbbs_lguq.evaluation import fitted_scores
 from filtered_dice import compute, false_positives
 from sample_figures import uq
 
-ROOT = Path(__file__).resolve().parents[4]
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
 
 
 def save(path, rows):
@@ -25,9 +32,9 @@ def save(path, rows):
 
 @torch.no_grad()
 def evaluate(net, out, epoch):
-    cfg = json.loads((ROOT / "repositories/experiments/configs/baselines/joint_unet.json").read_text())
-    data = ROOT / cfg["paths"]["dataset_root"]
-    manifest = ROOT / cfg["paths"]["manifest"]
+    cfg = json.loads(resolve_path("repositories/experiments/configs/baselines/joint_unet.json", PATHS).read_text())
+    data = resolve_path(cfg["paths"]["dataset_root"], PATHS)
+    manifest = resolve_path(cfg["paths"]["manifest"], PATHS)
     groups = load_split(manifest)
     manual = manual_views(manifest)
     rows, skeleton = [], []

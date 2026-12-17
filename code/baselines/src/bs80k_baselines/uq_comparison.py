@@ -8,20 +8,27 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-ROOT = Path(__file__).resolve().parents[6]
-DRAFT = ROOT / 'repositories/draft_writing'
+_CODE_DIR = str(Path(__file__).resolve().parents[3])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths, resolve_path
+
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
+DRAFT = PATHS["repositories"] / 'draft_writing'
 sys.path.insert(0, str(DRAFT / 'scripts'))
 from filtered_dice import compute, false_positives as fp
 from sample_figures import uq
 
-RUN = ROOT / 'results/baselines/mauf_split-100epochs-261212'
-OUT = ROOT / 'results/uncertainty_quantification/mauf_split-100epochs-261213'
+RUN = PATHS["results"] / 'baselines/mauf_split-100epochs-261212'
+OUT = PATHS["results"] / 'uncertainty_quantification/mauf_split-100epochs-261213'
 CONFIG = json.loads((DRAFT / 'configs/filtered_dice.json').read_text())
 METHODS = list(CONFIG['methods'])
 VIEWS = CONFIG['views']
 TARGETS = CONFIG['joint_targets']
 LEVELS = CONFIG['false_positives']['froc_levels'] + [0.94]
-FITTED = uq.load_fitted_scores(ROOT / CONFIG['paths']['fitted_scores_module'])
+FITTED = uq.load_fitted_scores(resolve_path(CONFIG['paths']['fitted_scores_module'], PATHS))
 
 
 def save(name, rows):
@@ -44,7 +51,7 @@ def validate(model):
     info = json.loads((OUT / model / 'extraction.json').read_text())
     assert info['model'] == model and info['epoch'] == json.loads((run / 'test_summary.json').read_text())['best_epoch']
     assert info['sha256'] + '  best.pt' in (run / 'checksums.sha256').read_text().splitlines()
-    manifest = ROOT / json.loads((run / 'settings.json').read_text())['paths']['manifest']
+    manifest = resolve_path(json.loads((run / 'settings.json').read_text())['paths']['manifest'], PATHS)
     with manifest.open() as f:
         data = list(csv.DictReader(f))
     with (run / 'test_per_image_dice.csv').open() as f:

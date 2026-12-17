@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 from tqdm import tqdm
 
-from common import FIGURES, ROOT, TABLES, TARGETS, project_folder
+from common import FIGURES, TABLES, TARGETS, default_project, project_folder, project_path
 
 METRIC_FILES = [
     "dice_by_model.csv", "filtering_effects.csv", "seg_published.csv", "stats_auroc_method_pairs.csv",
@@ -86,7 +86,7 @@ def label_and_hotspot_tables(project: Path) -> None:
          for path in summary["stages"]]
     )
     paths.to_csv(TABLES / "hotspot_mask_paths.csv", index=False, encoding="utf-8")
-    inventory = json.loads((project / "results/lesion_thresholding_comparison/method_inventory.json").read_text(encoding="utf-8"))["rows"]
+    inventory = json.loads(project_path(project, "results/lesion_thresholding_comparison/method_inventory.json").read_text(encoding="utf-8"))["rows"]
     keep = ["algorithm_method_name", "fallback_algorithm_method", "can_escape_bounding_box", "total_bounding_boxes_checked",
             "total_segment_per_bounding_box_mean", "total_segment_per_bounding_box_max", "square_score_mean"]
     pd.DataFrame(inventory)[keep].to_csv(TABLES / "hotspot_algorithms.csv", index=False, encoding="utf-8")
@@ -94,8 +94,8 @@ def label_and_hotspot_tables(project: Path) -> None:
     for row in examples:
         row["box"] = "-".join(str(v) for v in row["box"])
     pd.DataFrame(examples).to_csv(TABLES / "hotspot_mask_examples.csv", index=False, encoding="utf-8")
-    copy(project / "results/bone_region_samples_and_crosscheck/bone_region_bb_crosscheck/summary.csv", TABLES / "skeleton_box_crosscheck.csv")
-    pseudo = project / "datasets/source/bs80k_bone_region_resolve/labels/dataset902-pseudo"
+    copy(project_path(project, "results/bone_region_samples_and_crosscheck/bone_region_bb_crosscheck/summary.csv"), TABLES / "skeleton_box_crosscheck.csv")
+    pseudo = project_path(project, "datasets/source/bs80k_bone_region_resolve/labels/dataset902-pseudo")
     plans = json.loads(gzip.open(pseudo / "plans.json.gz", "rt", encoding="utf-8").read())
     dataset = json.loads(gzip.open(pseudo / "dataset.json.gz", "rt", encoding="utf-8").read())
     config = plans["configurations"]["2d"]
@@ -104,7 +104,7 @@ def label_and_hotspot_tables(project: Path) -> None:
         ("patch_size", "x".join(str(v) for v in config["patch_size"])), ("batch_size", config["batch_size"]),
         ("normalization", "-".join(config["normalization_schemes"])), ("predicted_views", int(sources_total(project)))]]).to_csv(
         TABLES / "skeleton_pseudo_label_model.csv", index=False, encoding="utf-8")
-    manifest = project / "datasets/source/bs80k_bone_region_resolve/labels/dataset902-merged/manifest.csv.gz"
+    manifest = project_path(project, "datasets/source/bs80k_bone_region_resolve/labels/dataset902-merged/manifest.csv.gz")
     with gzip.open(manifest, "rt", encoding="utf-8") as handle:
         sources = pd.read_csv(handle)["source"].value_counts()
     pd.DataFrame({"source": sources.index, "views": sources.values}).to_csv(TABLES / "skeleton_label_sources_bs80k.csv", index=False, encoding="utf-8")
@@ -114,16 +114,16 @@ def label_and_hotspot_tables(project: Path) -> None:
 
 
 def sources_total(project: Path) -> int:
-    pool = project / "datasets/source/bs80k_bone_region_resolve/data/unlabeled_pool"
+    pool = project_path(project, "datasets/source/bs80k_bone_region_resolve/data/unlabeled_pool")
     return sum(1 for _ in pool.glob("*.png"))
 
 
 def software_versions(project: Path) -> None:
     import re
-    lock = (project / "repo/segformer_multitask/uv.lock").read_text(encoding="utf-8")
+    lock = project_path(project, "repositories/experiments/code/segformer_multitask/uv.lock").read_text(encoding="utf-8")
     pins = {name: re.search(rf'\[\[package\]\]\nname = "{name}"\nversion = "([^"]+)"', lock).group(1) for name in ("torch", "transformers")}
-    nnunet = re.search(r'^version = "([^"]+)"', (project / "repo/nnunetv2_multitask/pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
-    debug = json.loads(next((project / "models/nnunet").glob("*/*/fold_0/debug.json")).read_text(encoding="utf-8"))
+    nnunet = re.search(r'^version = "([^"]+)"', project_path(project, "repositories/experiments/code/nnunetv2_multitask/pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    debug = json.loads(next(project_path(project, "results/weights/nnunet").glob("*/*/fold_0/debug.json")).read_text(encoding="utf-8"))
     pd.DataFrame([
         {"software": "PyTorch", "version": debug["torch_version"], "source": "debug.json of the nnU-Net runs"},
         {"software": "PyTorch (SegFormer environment)", "version": pins["torch"], "source": "uv.lock of segformer_multitask"},
@@ -143,7 +143,7 @@ def parse_optimizer(text: str, key: str) -> str:
 def nnunet_training(project: Path) -> None:
     rows = []
     for checkpoint, (dataset, trainer) in tqdm(NNUNET_RUNS.items(), desc="nnU-Net runs"):
-        folder = project / "models/nnunet" / dataset / trainer
+        folder = project_path(project, "results/weights/nnunet") / dataset / trainer
         plans = json.loads((folder / "plans.json").read_text(encoding="utf-8"))
         config = plans["configurations"]["2d"]
         arch = config["architecture"]["arch_kwargs"]
@@ -170,7 +170,7 @@ def nnunet_training(project: Path) -> None:
 def segformer_training(project: Path) -> None:
     rows = []
     for checkpoint, run in SEGFORMER_RUNS.items():
-        config = json.loads((project / "models" / run / f"{run}_config.json").read_text(encoding="utf-8"))
+        config = json.loads((project_path(project, f"results/weights/{run}") / f"{run}_config.json").read_text(encoding="utf-8"))
         rows.append({
             "checkpoint": checkpoint, "run": run, "backbone": config["model"]["variant"], "task_mode": config["model"]["task_mode"],
             "pretrained": config["model"]["pretrained_hf_name"], "decoder_dim": config["model"]["decoder_dim"],
@@ -182,7 +182,7 @@ def segformer_training(project: Path) -> None:
             "epochs": config["run"]["epochs"], "seed": config["run"]["seed"], "amp": config["run"]["amp_dtype"] if config["run"]["amp"] else "off",
             "checkpoint_metric": config["logging"]["checkpoint_metric"],
         })
-        log = project / "models" / run / f"{run}_metrics.jsonl"
+        log = project_path(project, f"results/weights/{run}") / f"{run}_metrics.jsonl"
         validation = [row for row in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if row.get("split") == "val"]
         key = "task_a_foreground_mean_dice" if "task_a_foreground_mean_dice" in validation[0] else "foreground_mean_dice"
         pd.DataFrame({"epoch": [row["epoch"] for row in validation], "validation_foreground_mean_dice": [row[key] for row in validation],
@@ -192,13 +192,14 @@ def segformer_training(project: Path) -> None:
 
 def architecture_figures(project: Path) -> None:
     for name in ("cbam_block_detail", "nnunet_plain_models", "nnunet_cbam_models", "segformer_models"):
-        copy(project / "results/analyses/figures/manuscript" / f"{name}.png", FIGURES / "architecture" / f"{name}.png")
+        copy(project_path(project, "results/analyses/figures/manuscript") / f"{name}.png", FIGURES / "architecture" / f"{name}.png")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--project", type=Path, default=ROOT.parents[1])
-    project = parser.parse_args().project.resolve()
+    parser.add_argument("--project", type=Path, default=None)
+    raw_project = parser.parse_args().project
+    project = raw_project.resolve() if raw_project is not None else default_project()
     TABLES.mkdir(exist_ok=True)
     copy_metric_files(project)
     uq_example_regions(project)

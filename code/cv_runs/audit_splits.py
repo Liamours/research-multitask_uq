@@ -14,6 +14,7 @@ import hashlib
 import io
 import json
 import re
+import sys
 import zipfile
 from pathlib import Path
 
@@ -23,7 +24,13 @@ from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 from tqdm import tqdm
 
-ROOT = Path(__file__).resolve().parents[4]
+_CODE_DIR = str(Path(__file__).resolve().parents[1])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+from paths_bridge import load_paths, resolve_path  # noqa: E402
+
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
 CONFIG = Path(__file__).resolve().parents[2] / "configs" / "audit_splits.json"
 ID_PATTERN = re.compile(r"^bs80k_\d{4}$")
 
@@ -33,7 +40,7 @@ def case_of(patient: str) -> str:
 
 
 def load_manifest(cfg) -> pd.DataFrame:
-    table = pd.read_csv(ROOT / cfg["manifest"])
+    table = pd.read_csv(resolve_path(cfg["manifest"], PATHS))
     table["case"] = table.patient_id.map(case_of)
     return table
 

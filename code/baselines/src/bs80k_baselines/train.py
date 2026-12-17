@@ -11,8 +11,15 @@ import argparse
 import csv
 import json
 import math
+import sys
 import time
 from pathlib import Path
+
+_CODE_DIR = str(Path(__file__).resolve().parents[3])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths, resolve_path
 
 import albumentations as A
 import cv2
@@ -26,7 +33,8 @@ from .evaluate import evaluate_items, skeleton_rows, write_rows
 from .metrics import lesion_bearing_dice, table_five_summary
 from .models import build
 
-ROOT = Path(__file__).resolve().parents[6]
+PATHS = load_paths(start=Path(__file__).resolve())
+ROOT = PATHS["root"]
 
 
 def save_checkpoint(state: dict, path: Path) -> None:
@@ -86,7 +94,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, help="override the seed of the config")
     args = parser.parse_args()
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
-    paths = {key: ROOT / value for key, value in cfg["paths"].items()}
+    paths = {key: resolve_path(value, PATHS) for key, value in cfg["paths"].items()}
     train_cfg = cfg["train"]
     seed = args.seed if args.seed is not None else train_cfg["seed"]
     out_dir = args.output_dir or (paths["output_dir"] / f"fold_{args.fold}-seed_{seed}" if args.fold is not None else paths["output_dir"])
@@ -118,7 +126,7 @@ def main() -> None:
     loader = DataLoader(train_set, batch_size=train_cfg["batch_size"], shuffle=True, num_workers=data_cfg["num_workers"],
                         pin_memory=device.type == "cuda", drop_last=False, persistent_workers=data_cfg["num_workers"] > 0)
 
-    baseline = build(cfg, ROOT)
+    baseline = build(cfg, PATHS["repositories"])
     baseline.model.to(device)
     baseline.loss.to(device)
     optimizer = make_optimizer(baseline.model.parameters(), train_cfg["optimizer"])
