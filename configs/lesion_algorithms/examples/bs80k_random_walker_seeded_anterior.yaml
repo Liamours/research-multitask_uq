@@ -1,0 +1,53 @@
+run_name: bs80k_random_walker_seeded_anterior
+
+dataset:
+  name: bs80k
+  input_root: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyANT
+  annotation_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+  label_filter: null
+  image_mode: grayscale
+  annotation_format: pascal_voc_xml
+
+algorithm:
+  name: random_walker_seeded
+  params:
+    gaussian_sigma: 1.2
+    beta: 130.0
+    mode: cg_j
+    fg_seed_percentile: 98.5
+    support_percentile: 92.0
+    bg_seed_percentile: 35.0
+    bg_border_width: 2
+    seed_dilate_size: 3
+    close_size: 5
+    open_size: 3
+    fallback_percentile: 75.0
+
+postprocess:
+  to_blob: false
+
+validation:
+  expected_components_per_bbox: 1
+
+output:
+  save_dir: datasets/source/bs80k/labels/whole_body-lesion-segmentation/random_walker_seeded/anterior
+  owner_save_dir: datasets/source/bs80k/labels/whole_body-lesion-segmentation/random_walker_seeded_owner/anterior
+  expected_width: 256
+  expected_height: 1024
+  save_color: false
+  write_owner_map: true
+  owner_dtype: uint16
+  label_value_map:
+    Normal: 1
+    Abnormal: 2
+  color_map:
+    "0": [0, 0, 0]
+    "1": [1, 1, 1]
+    "2": [2, 2, 2]
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

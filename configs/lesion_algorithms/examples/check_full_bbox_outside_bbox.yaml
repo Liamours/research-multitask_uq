@@ -1,0 +1,21 @@
+run_name: check_full_bbox_outside_bbox
+
+dataset:
+  views:
+    anterior:
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/full_bbox/anterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+    posterior:
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/full_bbox/posterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+
+output:
+  save_dir: results/analyses/lesion_algorithms/full_bbox/out_bb
+  excel_name: outside_bbox_check.xlsx
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

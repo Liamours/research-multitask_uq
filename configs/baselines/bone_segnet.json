@@ -1,0 +1,29 @@
+{
+    "name": "bone_segnet",
+    "source": "Chen et al., Dual-view Guided Context-aware Network (Bone-Segnet), Journal of Imaging Informatics in Medicine (2026), DOI 10.1007/s10278-026-02484-z (replaces bioRxiv preprint); training settings from repositories/bone-segnet/trainnet.py",
+    "paths": {
+        "dataset_root": "datasets/source/bs80k",
+        "manifest": "datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/manifest.csv",
+        "fold_table": "datasets/folds/folds-261114.json",
+        "output_dir": "results/baselines/bone_segnet"
+    },
+    "lesion_variant": "otsu_morphology-guarded_smooth",
+    "model": {
+        "name": "bone_segnet",
+        "threshold": 0.4,
+        "inference": {"mode": "full_view", "patch_size": [256, 256], "stride": [128, 128]}
+    },
+    "data": {"crop": [256, 256], "lesion_crop_probability": 0.5, "augment": "bone_segnet", "num_workers": 2},
+    "train": {
+        "epochs": 200,
+        "batch_size": 16,
+        "optimizer": {"name": "adamw", "lr": 0.0005, "betas": [0.9, 0.999], "weight_decay": 0.001},
+        "scheduler": {"name": "cosine", "eta_min": 1e-06},
+        "amp": true,
+        "grad_clip": 1.0,
+        "patience": 30,
+        "min_delta": 0.0001,
+        "val_every": 1,
+        "seed": 42
+    }
+}

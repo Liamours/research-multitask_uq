@@ -1,0 +1,13 @@
+{
+  "manifest": "datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/manifest.csv",
+  "hotspot_zip": "datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/hotspot_masks.zip",
+  "raw_dir": "datasets/source/bs80k/data/whole_body-raster-raw",
+  "metrics_dir": "results/metrics",
+  "uq_dir": "results/uncertainty_quantification",
+  "training_logs_dir": "results/logs/nnunet_training_and_evaluation/training_logs",
+  "weights_dir": "results/weights/nnunet",
+  "supplement_assignment": "manuscripts/components/supplementary/data_description/split_assignment.csv",
+  "output_dir": "results/analyses/split_audit-261114",
+  "expected": {"train": 2340, "validation": 292, "test": 293, "cases": 2925},
+  "fold_proposal": {"folds": 5, "seed": 42, "validation_fraction": 0.1, "stratify_by": ["has_malignant", "has_benign"]}
+}

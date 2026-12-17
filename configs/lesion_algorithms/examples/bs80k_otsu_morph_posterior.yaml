@@ -1,0 +1,42 @@
+run_name: bs80k_otsu_morph_posterior
+
+dataset:
+  name: bs80k
+  input_root: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyPOST
+  annotation_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+  label_filter: null
+  image_mode: grayscale
+  annotation_format: pascal_voc_xml
+
+algorithm:
+  name: otsu_morph
+  params:
+    kernel_size: 3
+    close_iter: 2
+    open_iter: 1
+
+postprocess:
+  to_blob: true
+  blob_params:
+    kernel_size: 7
+
+validation:
+  expected_components_per_bbox: 1
+
+output:
+  save_dir: datasets/source/bs80k/labels/whole_body-lesion-segmentation/posterior
+  owner_save_dir: datasets/source/bs80k/labels/whole_body-lesion-segmentation/posterior_owner
+  save_color: false
+  write_owner_map: true
+  owner_dtype: uint16
+  bbox_label_value: 255
+  color_map:
+    "0": [0, 0, 0]
+    "255": [255, 255, 255]
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

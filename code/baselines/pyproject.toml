@@ -1,0 +1,35 @@
+[project]
+name = "baselines-bs80k"
+version = "0.1.0"
+description = "Published bone-scan segmentation architectures trained and evaluated on the BS-80K split and masks of the MAUF-Net paper"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "torch>=2.7",
+    "numpy>=1.24",
+    "scipy",
+    "pillow",
+    "tqdm",
+    "pandas",
+    "timm==1.0.22",
+    "einops",
+    "yacs",
+    "pyyaml",
+    "albumentations",
+    "opencv-python-headless",
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

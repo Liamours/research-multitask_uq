@@ -1,0 +1,21 @@
+run_name: check_otsu_morphology-guarded_smooth_outside_bbox
+
+dataset:
+  views:
+    anterior:
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/otsu_morphology-guarded_smooth/anterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+    posterior:
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/otsu_morphology-guarded_smooth/posterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+
+output:
+  save_dir: results/analyses/lesion_algorithms/otsu_morphology-guarded_smooth/out_bb
+  excel_name: outside_bbox_check.xlsx
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

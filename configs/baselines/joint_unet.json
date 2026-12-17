@@ -1,0 +1,28 @@
+{
+    "name": "joint_unet",
+    "source": "Huang et al., end-to-end multi-task lesion detection and anatomical localization, Bioinformatics 39 (2023) btac753. Re-implementation from the text and figures, no released code",
+    "assumptions": "The paper states a shared encoder, two decoders, weighted binary cross-entropy for lesions, cross-entropy for the skeleton and 128 x 128 patches. Depth 4, 32 base channels, batch norm, lesion class weights 1, 5, 5, equal task weights, AdamW 1e-3 with cosine decay, batch 32 and 100 epochs are choices of this repository, not of the paper",
+    "paths": {
+        "dataset_root": "datasets/source/bs80k",
+        "manifest": "datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/manifest.csv",
+        "fold_table": "datasets/folds/folds-261114.json",
+        "patient_folds": "datasets/folds/patient_folds.csv",
+        "output_dir": "results/baselines/joint_unet"
+    },
+    "lesion_variant": "otsu_morphology-guarded_smooth",
+    "bone_variant": "pseudo_label-2607",
+    "model": {"name": "joint_unet", "base": 32, "depth": 4, "lesion_weights": [1.0, 5.0, 5.0], "bone_weight": 1.0},
+    "data": {"crop": [128, 128], "lesion_crop_probability": 0.5, "augment": null, "num_workers": 2, "bone_regions": 12},
+    "train": {
+        "epochs": 100,
+        "batch_size": 32,
+        "optimizer": {"name": "adamw", "lr": 0.001, "betas": [0.9, 0.999], "weight_decay": 0.0001},
+        "scheduler": {"name": "cosine", "eta_min": 0.000001},
+        "amp": true,
+        "grad_clip": 1.0,
+        "patience": null,
+        "val_every": 5,
+        "seed": 42
+    }
+}
+

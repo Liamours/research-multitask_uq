@@ -1,0 +1,24 @@
+run_name: check_grabcut_seeded_context_outside_bbox
+
+policy:
+  allow_outside_bbox: true
+
+dataset:
+  views:
+    anterior:
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/anterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+    posterior:
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/posterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+
+output:
+  save_dir: results/analyses/lesion_algorithms/grabcut_seeded_context/out_bb
+  excel_name: outside_bbox_check.xlsx
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

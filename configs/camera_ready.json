@@ -1,0 +1,141 @@
+{
+  "name": "camera_ready-261114",
+  "purpose": "E3 only. Compare Bone-Segnet and Joint U-Net on fold 0 with seed 42. E2 and the control are paused.",
+  "paths": {
+    "manifest": "datasets/zenodo_record/bs80k_hotspot_and_skeleton_masks/manifest.csv",
+    "source_root": "datasets/source",
+    "nnunet_raw": "datasets/nnunet/nnUNet_raw",
+    "nnunet_preprocessed": "datasets/nnunet/nnUNet_preprocessed",
+    "reference_weights": "results/weights/nnunet",
+    "fold_table": "datasets/folds/folds-261114.json",
+    "split_plan": "datasets/folds/split_plan.json",
+    "patient_folds": "datasets/folds/patient_folds.csv",
+    "results_root": "results/weights/cv/seed_{seed}",
+    "run_root": "results/cv",
+    "baselines_root": "results/baselines",
+    "baselines_repo": "repositories/experiments/code/baselines",
+    "baselines_configs": "repositories/experiments/configs/baselines",
+    "log_dir": "results/logs/camera_ready",
+    "nnunet_repo": "repositories/experiments/code/nnunetv2_multitask",
+    "uq_src": "repositories/experiments/code/uq/src",
+    "draft_scripts": "repositories/draft/scripts",
+    "filtering_config": "repositories/draft/configs/filtered_dice.json",
+    "fitted_scores_module": "repositories/experiments/code/uq/src/wbbs_lguq/evaluation/fitted_scores.py"
+  },
+  "data": {
+    "cases": 2925,
+    "views": ["anterior", "posterior"],
+    "lesion_classes": {"benign": 1, "malignant": 2},
+    "bone_classes": 13,
+    "bone_regions": 12,
+    "bone_ignore_label": 13,
+    "nnunet_configuration": "2d",
+    "files_per_preprocessed_case": 3,
+    "preprocess_processes": 4,
+    "raw_dataset_for_evaluation": "Dataset260_BS80KLesionBoneMT"
+  },
+  "folds": {
+    "n_folds": 5, "seed": 42, "validation_fraction": 0.1,
+    "stratify_by": ["has_malignant", "has_benign"],
+    "holdout": "the 293 test cases of the earlier split", "dropped": "copies of hold-out images",
+    "holdout_size": 293, "excluded_cases": ["bs80k_3216"],
+    "duplicate_pairs": [["bs80k_0312", "bs80k_0570"], ["bs80k_0828", "bs80k_2244"], ["bs80k_0832", "bs80k_3245"]]
+  },
+  "seeds": [42, 43, 44],
+  "training": {
+    "epochs": 100,
+    "iterations_per_epoch": 250,
+    "validation_iterations_per_epoch": 50,
+    "batch_size": "from the plans of the earlier runs (4)",
+    "optimizer_and_loss": "from the plans and trainers of the earlier runs, unchanged",
+    "warm_start": "multi-task CBAM starts from the single-task CBAM of the same fold and seed, file checkpoint_final.pth, as in the earlier runs",
+    "warm_start_file": "checkpoint_final.pth",
+    "min_free_gb": 15
+  },
+  "queue": {
+    "model_order": ["cbam_single", "mauf_net", "baseline"],
+    "control_models": ["cbam_continue"],
+    "control_fold": 0, "control_seed": 42,
+    "first_stage_folds": [0],
+    "device": "cuda",
+    "augmentation_workers": 6,
+    "gpu_busy_mib": 1500,
+    "smoke": {"epochs": 2, "iterations_per_epoch": 8, "validation_iterations_per_epoch": 4, "evaluation_cases": 6, "sota_cases": 6, "sota_epochs": 2},
+    "tidy": {"keep_final_for": ["cbam_single"], "drop_final_for": ["mauf_net", "baseline", "cbam_continue"]}
+  },
+  "sota": {"models": ["bone_segnet", "joint_unet"], "fold": 0, "seed": 42},
+  "models": {
+    "cbam_single": {
+      "role": "warm-start source of mauf_net, also reported as an ablation",
+      "dataset": 261, "dataset_name": "Dataset261_BS80KLesionOnly",
+      "trainer": "nnUNetTrainerMultiTask_100epochs", "plans": "nnUNetPlansA1ControlledBatch4CBAMPostNorm",
+      "topology": "single_decoder", "uses_cbam": true, "skeleton": false
+    },
+    "mauf_net": {
+      "role": "proposed method (nnU-Net, CBAM, Early fission, MetaSeg filtering)",
+      "dataset": 260, "dataset_name": "Dataset260_BS80KLesionBoneMT",
+      "trainer": "nnUNetTrainerMultiTaskDualDecoderCBAMWarmStart_100epochs", "plans": "nnUNetPlansMultiTaskDualDecoderCBAMPostNorm",
+      "topology": "dual_decoder", "uses_cbam": true, "skeleton": true, "needs": "cbam_single"
+    },
+    "cbam_continue": {
+      "role": "control of the warm start: single-task CBAM trained 100 more epochs, fold 0 and seed 42 only",
+      "dataset": 261, "dataset_name": "Dataset261_BS80KLesionOnly",
+      "trainer": "nnUNetTrainerMultiTaskCBAMContinue_100epochs", "plans": "nnUNetPlansA1ControlledBatch4CBAMPostNorm",
+      "topology": "single_decoder", "uses_cbam": true, "skeleton": false, "needs": "cbam_single"
+    },
+    "baseline": {
+      "role": "single-task nnU-Net",
+      "dataset": 261, "dataset_name": "Dataset261_BS80KLesionOnly",
+      "trainer": "nnUNetTrainerMultiTask_100epochs", "plans": "nnUNetPlansA1Lesion2GB",
+      "topology": "single_decoder", "uses_cbam": false, "skeleton": false
+    }
+  },
+  "selection": {
+    "checkpoint": "checkpoint_best.pth, the epoch with the best exponential moving average of the pseudo Dice on the validation part (nnU-Net's own rule, as in the earlier runs)",
+    "checkpoint_file": "checkpoint_best.pth",
+    "never": "the fold test part or the hold-out"
+  },
+  "inference": {
+    "pass": "single full-image pass, per-view zero-mean unit-variance, padded to the stride multiple, no sliding window, no test-time augmentation",
+    "views": ["anterior", "posterior"],
+    "targets": ["benign", "malignant"],
+    "scored_target": "malignant",
+    "uq_scores": "no gradient scores (lguq off); MetaSeg and the single-pass scores come from the same forward",
+    "with_lguq": false,
+    "tta_samples": 0,
+    "registry_alias_by_topology": {"single_decoder": "nnunet_single", "dual_decoder": "nnunetcbam_multidecoder"},
+    "froc_levels": [0.5],
+    "froc_random_draws": 1,
+    "froc_seed": 42
+  },
+  "filtering": {
+    "method": "metaseg",
+    "quantile": 0.95,
+    "fit": "MetaSeg fitted and the removal threshold set on the validation part of the same fold",
+    "joint_targets": ["benign", "malignant"]
+  },
+  "metrics": [
+    "malignant Dice per case and view on images with a malignant hotspot, without and with MetaSeg filtering",
+    "region AUC of the MetaSeg score",
+    "false positives per case and matched hotspots at the 95% threshold",
+    "skeleton Dice on views with a manual skeleton label (mauf_net only)"
+  ],
+  "statistics": {
+    "case_level_test": "Wilcoxon signed-rank on the per-case malignant Dice difference, seed-averaged",
+    "interval": "percentile bootstrap over cases",
+    "metrics": ["dice_no_uq", "dice_metaseg", "region_auc_metaseg", "fp_per_case_no_uq", "fp_per_case_metaseg", "lesion_sensitivity_no_uq", "lesion_sensitivity_metaseg", "sensitivity_at_0.5_fp_metaseg", "skeleton_dice_manual"],
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 42,
+    "interval_percentiles": [2.5, 97.5],
+    "fold_level": "mean and standard deviation over the five folds",
+    "multiplicity": "Holm over the comparisons reported",
+    "comparisons": [
+      {"label": "MAUF-Net with MetaSeg against baseline", "a": "mauf_net", "column_a": "dice_metaseg", "b": "baseline", "column_b": "dice_no_uq"},
+      {"label": "MAUF-Net without filtering against baseline", "a": "mauf_net", "column_a": "dice_no_uq", "b": "baseline", "column_b": "dice_no_uq"},
+      {"label": "MAUF-Net with MetaSeg against single-task CBAM", "a": "mauf_net", "column_a": "dice_metaseg", "b": "cbam_single", "column_b": "dice_no_uq"},
+      {"label": "MAUF-Net with MetaSeg against single-task CBAM trained 100 more epochs", "a": "mauf_net", "column_a": "dice_metaseg", "b": "cbam_continue", "column_b": "dice_no_uq"}
+    ]
+  },
+  "hardware": "Colab GPU, one job at a time (wiki/notes/camera_ready_experiments-141126.md)",
+  "leak_register": "wiki/notes/split_audit-261114.md"
+}

@@ -1,0 +1,27 @@
+run_name: bbox_contract_audit_otsu_morphology-guarded_smooth
+
+dataset:
+  label_value_map:
+    normal: 1
+    abnormal: 2
+  allowed_class_values: [0, 1, 2]
+  views:
+    anterior:
+      class_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/otsu_morphology-guarded_smooth/anterior
+      owner_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/otsu_morphology-guarded_smooth_owner/anterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+    posterior:
+      class_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/otsu_morphology-guarded_smooth/posterior
+      owner_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/otsu_morphology-guarded_smooth_owner/posterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+
+output:
+  save_dir: results/analyses/lesion_algorithms/otsu_morphology-guarded_smooth/in_bb
+  excel_name: bbox_contract_audit.xlsx
+
+logging:
+  save_dir: results/logs/lesion_algorithms
+  level: INFO
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

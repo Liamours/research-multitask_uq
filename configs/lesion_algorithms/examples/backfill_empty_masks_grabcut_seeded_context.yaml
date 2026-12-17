@@ -1,0 +1,19 @@
+run_name: backfill_empty_masks_grabcut_seeded_context
+
+dataset:
+  views:
+    anterior:
+      image_root: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyANT
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/anterior
+    posterior:
+      image_root: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyPOST
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+      mask_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/posterior
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

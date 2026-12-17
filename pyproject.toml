@@ -1,0 +1,43 @@
+[project]
+name = "wbbs-experiment"
+version = "0.1.0"
+description = "Environment for the model inference scripts of the draft: PyTorch with CUDA 12.8 and the nnU-Net dependencies"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "torch>=2.7",
+    "numpy>=1.24",
+    "scipy",
+    "pillow",
+    "tqdm",
+    "scikit-image>=0.19.3",
+    "scikit-learn",
+    "pandas",
+    "dynamic-network-architectures>=0.4.4,<0.5",
+    "acvl-utils>=0.2.6,<0.3",
+    "batchgenerators>=0.25.1",
+    "batchgeneratorsv2>=0.3.2",
+    "SimpleITK>=2.2.1",
+    "einops",
+    "yacs",
+    "blosc2>=3.3.2",
+    "tifffile",
+    "requests",
+    "nibabel",
+    "imagecodecs",
+    "matplotlib>=3.10.9",
+    "seaborn>=0.13.2",
+    "graphviz>=0.21",
+    "openpyxl>=3.1.5",
+    "transformers>=4.41",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

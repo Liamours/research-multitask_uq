@@ -1,0 +1,42 @@
+run_name: bs80k_full_bbox_anterior
+
+dataset:
+  name: bs80k
+  input_root: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyANT
+  annotation_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+  label_filter: null
+  image_mode: grayscale
+  annotation_format: pascal_voc_xml
+
+algorithm:
+  name: full_bbox
+  params: {}
+
+postprocess:
+  to_blob: false
+
+validation:
+  expected_components_per_bbox: 1
+
+output:
+  save_dir: datasets/source/bs80k/labels/whole_body-lesion-segmentation/full_bbox/anterior
+  owner_save_dir: datasets/source/bs80k/labels/whole_body-lesion-segmentation/full_bbox_owner/anterior
+  expected_width: 256
+  expected_height: 1024
+  save_color: false
+  write_owner_map: true
+  owner_dtype: uint16
+  label_value_map:
+    Normal: 1
+    Abnormal: 2
+  color_map:
+    "0": [0, 0, 0]
+    "1": [1, 1, 1]
+    "2": [2, 2, 2]
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

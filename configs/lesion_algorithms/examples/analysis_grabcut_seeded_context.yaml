@@ -1,0 +1,27 @@
+run_name: analysis_grabcut_seeded_context
+
+dataset:
+  name: bs80k
+  label_value_map:
+    Normal: 1
+    Abnormal: 2
+  views:
+    anterior:
+      owner_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context_owner/anterior
+      class_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/anterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+    posterior:
+      owner_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context_owner/posterior
+      class_root: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/posterior
+      xml_root: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+
+output:
+  save_dir: results/analyses/lesion_algorithms/grabcut_seeded_context/in_bb
+  excel_name: lesion_analysis.xlsx
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wbbs-lguq"
+version = "0.1.0"
+description = "Post-hoc uncertainty quantification for WBBS lesion segmentation: LGUQ and PGUQ"
+requires-python = ">=3.10"
+
+# Runtime dependencies are installed per environment rather than pinned here. The two virtual
+# environments carry different stacks: the nnU-Net one has SciPy and nnunetv2, the SegFormer one does
+# not. Declaring them would make an editable install fail in whichever environment lacks one.
+dependencies = []
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["wbbs_lguq*"]

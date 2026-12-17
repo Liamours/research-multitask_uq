@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset-root", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--config", type=Path, default=Path(__file__).with_name("config.json"))
+    parser.add_argument("--config", type=Path, default=Path(__file__).resolve().parents[2] / "configs" / "hotspot_thresholding" / "config.json")
     parser.add_argument("--views", nargs="+", default=["anterior", "posterior"])
     parser.add_argument("--limit", type=int, default=None, help="process only the first N images")
     parser.add_argument("--overwrite", action="store_true")

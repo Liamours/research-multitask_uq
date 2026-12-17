@@ -80,16 +80,24 @@ Dice is the mean over the test images whose ground truth contains the class (203
 
 ![Malignant Dice and MetaSeg region AUC of the fourteen checkpoints](figures/summary_dice_and_auc.png)
 
-## Code
+## Code and repository structure
 
-The training and inference code is in two repositories.
+All project code, experiment configs, tests, and supplementary materials are consolidated in this repository (`github.com/Liamours/research-multitask_uq`, named `repositories/experiments` locally). Datasets and model outputs remain outside the repository (`datasets/` and `results/`).
 
-| Repository | Content |
+| Folder | Content |
 |:---|:---|
-| [nnunetv2-multitask](https://github.com/Liamours/nnunetv2-multitask) | Fork of nnU-Net v2 for multi-task segmentation |
-| [segformer-multitask](https://github.com/Liamours/segformer-multitask) | Multi-task SegFormer |
+| `code/nnunetv2_multitask/` | Multi-task nnU-Net v2 fork (Apache-2.0 license preserved in `code/nnunetv2_multitask/LICENSE`) |
+| `code/segformer_multitask/` | Multi-task SegFormer training and inference code |
+| `code/uq/` | `wbbs_lguq` uncertainty quantification and region-scoring library |
+| `code/baselines/` | `bs80k_baselines` wrappers, training, evaluation, and UQ comparison for Bone-Segnet and Joint U-Net |
+| `code/cv_runs/` | Seven-setting cross-validation, three-seed robustness, split verification, and statistical analysis |
+| `code/hotspot_thresholding/` | Bounding-box thresholding code that builds the BS-80K hotspot masks |
+| `code/lesion_algorithms/` | Bounding-box-to-mask lesion segmentation algorithms |
+| `configs/` | All experiment, baseline, thresholding, and SegFormer JSON/YAML configuration files (separate from code and data) |
+| `scripts/` | Supplement rebuilders, Zenodo packager, and Linux shell runners (`scripts/runners/`) |
+| `tests/` | Unit tests for `cv_runs`, `baselines`, `uq`, and `segformer` |
 
-The `code/` folder here holds `hotspot_thresholding/`, the code that makes the hotspot masks from the BS-80K bounding boxes.
+External third-party baselines without a redistribution license (such as [Bone-Segnet](https://github.com/chenwu-mc/Bone-Segnet)) are kept outside this repository and referenced by path in `configs/baselines/bone_segnet.json`.
 
 ## Figures of the paper
 

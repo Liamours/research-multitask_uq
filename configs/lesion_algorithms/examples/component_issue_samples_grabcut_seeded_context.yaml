@@ -1,0 +1,36 @@
+run_name: component_issue_samples_grabcut_seeded_context
+
+input:
+  patch_count_workbook: results/analyses/lesion_algorithms/grabcut_seeded_context/patch_count/patch_count.xlsx
+
+dataset:
+  image_roots:
+    anterior: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyANT
+    posterior: datasets/source/bs80k/data/whole_body-raster-raw/wholeBodyPOST
+  xml_roots:
+    anterior: datasets/source/bs80k/labels/whole_body-lesion-bb/ant
+    posterior: datasets/source/bs80k/labels/whole_body-lesion-bb/post
+  mask_roots:
+    anterior: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/anterior
+    posterior: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context/posterior
+  owner_roots:
+    anterior: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context_owner/anterior
+    posterior: datasets/source/bs80k/labels/whole_body-lesion-segmentation/grabcut_seeded_context_owner/posterior
+  label_value_map:
+    Normal: 1
+    Abnormal: 2
+
+render:
+  crop_width: 128
+  crop_height: 128
+
+output:
+  image_dir: results/analyses/lesion_algorithms/grabcut_seeded_context/special_cases
+  excel_path: results/analyses/lesion_algorithms/grabcut_seeded_context/special_cases.xlsx
+
+logging:
+  level: INFO
+  save_dir: results/logs/lesion_algorithms
+
+metadata:
+  save_dir: results/analyses/lesion_algorithms/metadata
