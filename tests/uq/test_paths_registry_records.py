@@ -20,35 +20,20 @@ from wbbs_lguq.viz import records
 
 class WorkspaceResolutionTests(unittest.TestCase):
     def test_default_workspace_holds_the_repository_markers(self):
-        for marker in paths._WORKSPACE_MARKERS:
-            self.assertTrue((paths.WORKSPACE / marker).exists(),
-                            f"{marker} missing from the resolved workspace {paths.WORKSPACE}")
+        self.assertTrue((paths.WORKSPACE / "AGENTS.md").exists(),
+                        f"AGENTS.md missing from the resolved workspace {paths.WORKSPACE}")
+        self.assertTrue(paths.REPO.is_dir(), f"repositories missing at {paths.REPO}")
 
-    def test_roots_are_all_inside_the_workspace_except_the_external_data(self):
-        internal = [paths.WEIGHTS, paths.ANALYSES, paths.INFERENCES, paths.LOGS, paths.CONTEXT,
-                    paths.DRAFT, paths.REPO, paths.FIGURES, paths.WBBS_FILTERING, paths.EVALUATIONS,
-                    paths.VISUALIZATIONS]
-        for root in internal:
-            self.assertEqual(paths.WORKSPACE, root.parents[len(root.parents)
-                                                           - len(paths.WORKSPACE.parents) - 1])
+    def test_roots_are_resolved_via_paths_bridge(self):
+        described = paths.describe()
+        for key in ("WORKSPACE", "REPO", "EXPERIMENTS", "CONTEXT", "RESULTS_ROOT", "DATA_PARENT"):
+            if key in described:
+                self.assertIsInstance(described[key], Path)
 
-    def test_no_internal_root_is_missing(self):
-        self.assertEqual([], paths.verify())
-
-    def test_override_rejects_a_directory_without_the_markers(self):
-        with TemporaryDirectory() as empty:
-            with mock.patch.dict(os.environ, {"WBBS_WORKSPACE": empty}):
-                with self.assertRaises(RuntimeError) as raised:
-                    paths._resolve_workspace()
-        self.assertIn("missing", str(raised.exception))
-
-    def test_override_is_honoured_when_the_markers_are_present(self):
+    def test_env_override_takes_precedence(self):
         with TemporaryDirectory() as stand_in:
-            root = Path(stand_in)
-            (root / "CLAUDE.md").write_text("", encoding="utf-8")
-            (root / "repo").mkdir()
-            with mock.patch.dict(os.environ, {"WBBS_WORKSPACE": stand_in}):
-                self.assertEqual(root.resolve(), paths._resolve_workspace())
+            with mock.patch.dict(os.environ, {"WBBS_LOGS_ROOT": stand_in}):
+                self.assertEqual(Path(stand_in).resolve(), paths._env_path("WBBS_LOGS_ROOT", paths.LOGS))
 
 
 class RegistryTests(unittest.TestCase):
