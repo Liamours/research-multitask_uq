@@ -13,7 +13,14 @@ WBBS_PATIENT_FOLDS      path to datasets/folds/patient_folds.csv; enforces per-v
 import csv
 import os
 import random
+import sys
 from pathlib import Path
+
+_CODE_DIR = str(Path(__file__).resolve().parents[4])
+if _CODE_DIR not in sys.path:
+    sys.path.insert(0, _CODE_DIR)
+
+from paths_bridge import load_paths
 
 SINGLE_TASK_RUN = (
     "Dataset261_BS80KLesionOnly/nnUNetTrainerMultiTask_100epochs__nnUNetPlansA1ControlledBatch4CBAMPostNorm__2d"
@@ -42,8 +49,19 @@ def single_task_checkpoint(fold: int) -> Path:
         return Path(explicit)
     from nnunetv2.paths import nnUNet_results
 
-    name = os.environ.get("WBBS_WARM_START_FILE", "checkpoint_final.pth")
-    return Path(nnUNet_results) / SINGLE_TASK_RUN / f"fold_{fold}" / name
+    results_root = (
+        Path(nnUNet_results)
+        if nnUNet_results
+        else load_paths(start=Path(__file__).resolve())["results"] / "weights" / "nnunet"
+    )
+    fold_dir = results_root / SINGLE_TASK_RUN / f"fold_{fold}"
+    requested = os.environ.get("WBBS_WARM_START_FILE")
+    if requested:
+        return fold_dir / requested
+    final_ckpt = fold_dir / "checkpoint_final.pth"
+    if not final_ckpt.is_file() and (fold_dir / "checkpoint_best.pth").is_file():
+        return fold_dir / "checkpoint_best.pth"
+    return final_ckpt
 
 
 def load_bone_ignore_map(path: str | Path | None = None) -> dict[str, dict[str, bool]] | None:

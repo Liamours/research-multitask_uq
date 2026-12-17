@@ -124,3 +124,24 @@ def test_bash_dataset_paths_bridge(tmp_path: Path):
     )
     assert failed.returncode != 0
     assert "Missing required key" in failed.stderr
+
+
+def test_single_task_checkpoint_paths_and_best_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    nnunet_root = CODE_DIR / "nnunetv2_multitask"
+    if str(nnunet_root) not in sys.path:
+        sys.path.insert(0, str(nnunet_root))
+    import nnunetv2.paths as nn_paths
+    from nnunetv2.training.nnUNetTrainer.cv_settings import SINGLE_TASK_RUN, single_task_checkpoint
+
+    monkeypatch.delenv("WBBS_WARM_START_PATH", raising=False)
+    monkeypatch.delenv("WBBS_WARM_START_FILE", raising=False)
+    monkeypatch.setattr(nn_paths, "nnUNet_results", None)
+    assert single_task_checkpoint(0) == PROJECT_ROOT / "results/weights/nnunet" / SINGLE_TASK_RUN / "fold_0/checkpoint_final.pth"
+
+    fold_dir = tmp_path / SINGLE_TASK_RUN / "fold_0"
+    fold_dir.mkdir(parents=True)
+    best_ckpt = fold_dir / "checkpoint_best.pth"
+    best_ckpt.write_bytes(b"stub")
+    monkeypatch.setattr(nn_paths, "nnUNet_results", str(tmp_path))
+    assert single_task_checkpoint(0) == best_ckpt
+

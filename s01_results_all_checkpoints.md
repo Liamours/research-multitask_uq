@@ -70,7 +70,7 @@ Source: `tables/dice_by_model.csv`. The number of images behind each cell is in 
 | SegFormer, Mid | 0.8810 | 0.9675 | 0.8715 | 0.8056 | 0.9302 | 0.8892 | 0.7282 | 0.8745 | 0.9027 | 0.8975 | 0.8691 | 0.9252 | 0.9146 |
 | SegFormer, Late | 0.8740 | 0.9652 | 0.8641 | 0.7998 | 0.9264 | 0.8833 | 0.7127 | 0.8655 | 0.8947 | 0.8936 | 0.8634 | 0.9160 | 0.9083 |
 
-Skeleton Dice of the standard-pipeline evaluation on the 293 test cases: the mean over the twelve regions and the Dice of each region. The single-task checkpoints have no skeleton output. Sternum has no ground-truth pixels in the posterior view of any test case. Source: `tables/seg_published.csv`.
+Skeleton Dice of the standard-pipeline evaluation on the 293 test cases: the mean over the twelve regions and the Dice of each region. The single-task checkpoints have no skeleton output. Sternum (bone region 5) has no ground-truth pixels in the posterior view of any of the 293 test cases, so those 293 undefined values are excluded and the mean runs over 6,739 (7,032 - 293) region-view rows. Source: `tables/seg_published.csv`.
 
 ## Malignant hotspot detection before filtering
 

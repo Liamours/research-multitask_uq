@@ -58,7 +58,7 @@ def section_1() -> None:
         rows.append([label(model), num(row["bone.pixel_mean.dice"])] + [num(row[f"bone.by_label.label_{index}.dice"]) for index in range(1, 13)])
     parts += ["## Skeleton Dice",
               md_table(["Checkpoint", "Mean"] + BONE_REGIONS, rows),
-              "Skeleton Dice of the standard-pipeline evaluation on the 293 test cases: the mean over the twelve regions and the Dice of each region. The single-task checkpoints have no skeleton output. Sternum has no ground-truth pixels in the posterior view of any test case. Source: `tables/seg_published.csv`."]
+              "Skeleton Dice of the standard-pipeline evaluation on the 293 test cases: the mean over the twelve regions and the Dice of each region. The single-task checkpoints have no skeleton output. Sternum (bone region 5) has no ground-truth pixels in the posterior view of any of the 293 test cases, so those 293 undefined values are excluded and the mean runs over 6,739 (7,032 - 293) region-view rows. Source: `tables/seg_published.csv`."]
     for target in TARGETS:
         rows = []
         for model in MODEL_ORDER:
